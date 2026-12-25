@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex"><title>player</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:absolute;inset:0;width:100%;height:100%;border:0}</style></head><body><script>
+/* 유튜브 공식 재생기로 정한 구간을 되풀이. 부모(강의 자료)에게는 재생 여부만 알림 */
+var ID='rrUHZKlrxms',A=48,B=57.8,Y='https://www.youtube.com',back=0,want=false,held=false,f=document.createElement('iframe');
+f.allow='autoplay; encrypted-media';f.title='Atlas (YouTube)';
+f.src=Y+'/embed/'+ID+'?autoplay=1&mute=1&controls=0&rel=0&playsinline=1&enablejsapi=1&start='+A+'&origin='+encodeURIComponent(location.origin);
+document.body.appendChild(f);
+function say(c,a){f.contentWindow.postMessage(JSON.stringify({event:'command',func:c,args:a,id:1,channel:'widget'}),Y)}
+setInterval(function(){f.contentWindow.postMessage('{"event":"listening","id":1,"channel":"widget"}',Y)},600);
+addEventListener('message',function(e){
+  if(e.source===parent&&parent!==window){if(e.data==='play'){want=true;say('playVideo',[])}return}
+  if(e.origin!==Y||e.source!==f.contentWindow)return;
+  var d;try{d=JSON.parse(e.data)}catch(x){return}
+  if(d.event==='onError'){parent.postMessage({atlas:'error',code:d.info},'*');return}
+  var i=d.info||{},t=i.currentTime;if(typeof t==='number')parent.postMessage({atlas:'time',t:t},'*');
+  if(!want){if(t>A&&!held){held=true;say('pauseVideo',[])}return}
+  if((t>=B||i.playerState===0)&&Date.now()-back>3000){back=Date.now();say('loadVideoById',[{videoId:ID,startSeconds:A}])}
+});
+</script></body></html>
